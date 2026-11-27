@@ -86,7 +86,8 @@ const initI18n = ({
 
   let config: InitOptions = {
     debug: debug,
-    compatibilityJSON: 'v4',
+    // i18next 27 changed the default to false (an empty translation falls back); keep the empty string as before.
+    returnEmptyString: true,
     ns: ['translation'],
     defaultNS: 'translation',
     lng: lang,

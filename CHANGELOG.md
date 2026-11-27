@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-28
+
+### Added
+- **Access token instead of the key file (`GOOGLE_SHEETS_ACCESS_TOKEN`)**: `authorizeServiceAccount()` in `src/Config/GoogleAuth.ts` uses the access token in `GOOGLE_SHEETS_ACCESS_TOKEN` (scope `spreadsheets.readonly`) when it is set, so `fetchLocales`, `fetchConfig`, `fetchAll` and `fetchRawValue` can read the Google Sheet where the service account key must not be (a sandbox whose proxy adds the real token, a shared CI runner). Without the variable, the key file is used exactly as before. README: the order of credentials and how to make a token.
+- **Sentry `dataCollection` option** for `initSentry` (React): passed to Sentry as it is. README: "Personal data".
+- **Tests**: `tests/unit/GoogleAuth.test.ts` (the token, the fallback, the read-only scope) and `tests/unit/SentryInit.test.ts` (what reaches `Sentry.init`): 48 unit tests in all.
+
+### Changed
+- **Dependencies to their latest versions**, among them new majors: `i18next` 27, `@formatjs/intl-*` (datetimeformat 8, displaynames 8, listformat 9, numberformat 10, pluralrules 7, relativetimeformat 13), `googleapis` 190, `google-auth-library` 11, `sitemap` 10; for development `typescript` 7, `vite-plugin-dts` 5, `@sentry/react` 11, `@types/node` 26. `resolutions` unchanged.
+- **TypeScript 7**: compiles the package (`tsc`). Set up side by side with TypeScript 6 as Microsoft describes: `@typescript/native` is `npm:typescript@^7.0.2` (it provides `tsc`), and `typescript` is `npm:@typescript/typescript6@^6.0.2`, the TypeScript 6 API that tools import (`vite-plugin-dts`), since TypeScript 7 has no JavaScript API. The emitted types are the same (string literal types now print with single quotes).
+- **i18next 27**: `compatibilityJSON` removed from the init options (no effect since i18next 24, removed from its types in 27). `returnEmptyString: true` set explicitly, so an empty translation stays empty as before (i18next 27 changed the default to falling back).
+- **Sentry 11**: `initSentry` (React) turns `sendDefaultPii` into Sentry 11's `dataCollection` (Sentry 11 removed `sendDefaultPii`). The default stays private: no user info, cookies, headers, request bodies or URL query values. With Sentry 10 or older, `sendDefaultPii` is still passed.
+- `src/config-cli.ts`: the internal fetch functions take the new `SheetsAuth` type (`GoogleAuth` or `OAuth2Client`); no change to the public API.
+
+### Security
+- `yarn audit`: from 7 moderate and 1 high to 2 moderate. The two left (`glob`, `minimatch`) come from `@sentry/react-native`'s source map upload tooling (`@sentry/bundler-plugins`, build time), already at its latest version; their fixed versions are a new major for that tool, so they are not forced.
+
 ## [1.0.9] - 2026-10-23
 
 ### Security

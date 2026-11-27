@@ -4,6 +4,26 @@ import { StringRegexArr } from '../types/Sentry/OptionType';
 import { recordSentryHttp } from './Utils';
 
 /**
+ * Sentry's dataCollection for the library's sendDefaultPii option: off (the default) collects no user info,
+ * cookies, headers, request bodies or URL query values; on collects them (Sentry still filters sensitive values).
+ *
+ * @param {boolean} sendDefaultPii
+ * @return {NonNullable<Sentry.BrowserOptions['dataCollection']>}
+ */
+const dataCollectionFor = (
+  sendDefaultPii: boolean,
+): NonNullable<Sentry.BrowserOptions['dataCollection']> =>
+  sendDefaultPii
+    ? { userInfo: true, cookies: true, httpHeaders: true, urlQueryParams: true }
+    : {
+        userInfo: false,
+        cookies: false,
+        httpHeaders: false,
+        httpBodies: [],
+        urlQueryParams: false,
+      };
+
+/**
  * Initialize Sentry for React.
  *
  * @param {InitOptions} options
@@ -77,7 +97,9 @@ const initSentry = (options: InitOptions): void => {
     tracesSampleRate: 0.7, //  Capture 100% of the transactions
     // Set 'tracePropagationTargets' to control for which URLs distributed tracing should be enabled
     tracePropagationTargets: ['localhost'],
-    sendDefaultPii: options?.sendDefaultPii ?? false,
+    dataCollection:
+      (options?.dataCollection as Sentry.BrowserOptions['dataCollection']) ??
+      dataCollectionFor(options?.sendDefaultPii ?? false),
     beforeSend: (event) => {
       if (
         event?.message?.includes('antd:') ||
@@ -103,7 +125,11 @@ const initSentry = (options: InitOptions): void => {
     };
   }
 
-  Sentry.init(sentryOptions);
+  // Sentry 10 and older read sendDefaultPii (Sentry 11 removed it and reads dataCollection only).
+  Sentry.init({
+    sendDefaultPii: options?.sendDefaultPii ?? false,
+    ...sentryOptions,
+  } as Sentry.BrowserOptions);
 };
 
 /**

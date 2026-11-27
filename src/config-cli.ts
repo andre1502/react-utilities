@@ -1,7 +1,9 @@
-import { GoogleAuth } from 'google-auth-library';
-import { JSONClient } from 'google-auth-library/build/src/auth/googleauth';
 import { exportConfig, processConfig } from './Config/Config';
-import { authorizeServiceAccount, fetchGoogleSheet } from './Config/GoogleAuth';
+import {
+  authorizeServiceAccount,
+  fetchGoogleSheet,
+  type SheetsAuth,
+} from './Config/GoogleAuth';
 import { exportLocales, processLocales } from './Config/Locales';
 import { EnvironmentEnum } from './enums/EnvironmentEnum';
 import { ConfigOptions } from './interfaces/Config/ConfigOptions';
@@ -16,12 +18,12 @@ export { EnvironmentEnum };
 /**
  * Private function to fetch locales
  *
- * @param {GoogleAuth<JSONClient>} auth
+ * @param {SheetsAuth} auth
  * @param {ConfigOption} options
  * @return {Promise<void>}
  */
 const innerFetchLocales = async (
-  auth: GoogleAuth<JSONClient>,
+  auth: SheetsAuth,
   options: ConfigOptions,
 ): Promise<void> => {
   // console.log('auth', auth);
@@ -47,12 +49,12 @@ const innerFetchLocales = async (
 /**
  * Private function to fetch config
  *
- * @param {GoogleAuth<JSONClient>} auth
+ * @param {SheetsAuth} auth
  * @param {ConfigOption} options
  * @return {Promise<void>}
  */
 const innerFetchConfig = async (
-  auth: GoogleAuth<JSONClient>,
+  auth: SheetsAuth,
   options: ConfigOptions,
 ): Promise<void> => {
   // console.log('auth', auth);

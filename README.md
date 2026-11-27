@@ -23,6 +23,42 @@ npm install @andre1502/react-utilities
 1. Get Google service account credentials from https://console.cloud.google.com/apis/credentials.
 2. Add `GOOGLE_APPLICATION_CREDENTIALS` as system environment variable with value of Google service account file credentials location.
 
+### Credentials
+
+The fetch functions (`fetchLocales`, `fetchConfig`, `fetchAll`, `fetchRawValue`) read the Google Sheet with the first of these that is set:
+
+| Order | Credential | Use it when |
+|---|---|---|
+| 1 | `GOOGLE_SHEETS_ACCESS_TOKEN` environment variable: an access token with the scope `https://www.googleapis.com/auth/spreadsheets.readonly` | the service account key must not be where the fetch runs (a sandbox, a shared CI runner) |
+| 2 | `google_application_credentials.json` in the folder the command runs in: the service account key | local development (the usual way) |
+| 3 | `GOOGLE_APPLICATION_CREDENTIALS` environment variable: the path of the key | the key is kept somewhere else |
+
+Never commit the key file or a token, and never print them in logs. The key file is in `.gitignore`.
+
+#### Get an access token for `GOOGLE_SHEETS_ACCESS_TOKEN`
+
+An access token is made from the service account key, on a machine that has the key. It is valid for 1 hour and only for reading Google Sheets. The library uses it as it is: it does not renew it, so make a new one for each run (or let whatever provides it renew it).
+
+With `google-auth-library` (already a dependency of this package), in a file such as `print-sheets-token.mjs`:
+
+```js
+import { GoogleAuth } from 'google-auth-library';
+
+const auth = new GoogleAuth({
+  keyFile: 'google_application_credentials.json',
+  scopes: ['https://www.googleapis.com/auth/spreadsheets.readonly'],
+});
+console.log(await auth.getAccessToken());
+```
+
+Then pass the token to the fetch in the same command, so it is never saved in a file or in your shell history:
+
+```sh
+GOOGLE_SHEETS_ACCESS_TOKEN="$(node print-sheets-token.mjs)" node fetchConfig.js
+```
+
+When a proxy adds the real token to requests (for example a sandbox whose proxy replaces a stand-in value in the `Authorization` header sent to `sheets.googleapis.com`), set `GOOGLE_SHEETS_ACCESS_TOKEN` to the stand-in value: the library sends it as `Authorization: Bearer <value>` and the proxy swaps it.
+
 ### Fetch Locales
 
 Filename will be auto defined by locales key (e.g. zh-TW, filename will be zh-tw.json).
@@ -196,6 +232,17 @@ To use Sentry utilities, ensure you have the appropriate Sentry SDK installed in
 * **Web (React):** `npm install @sentry/react` or `yarn add @sentry/react`
 * **Mobile (React Native):** `npm install @sentry/react-native` or `yarn add @sentry/react-native`
 
+### Personal data (`sendDefaultPii`, `dataCollection`)
+
+Sentry 11 replaced its `sendDefaultPii` option with `dataCollection`, which turns each kind of collected data on or off. `initSentry` (React) keeps `sendDefaultPii` as its own option and turns it into `dataCollection`:
+
+| `sendDefaultPii` | `dataCollection` given to Sentry |
+|---|---|
+| `false` (default) | `{ userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false }`: no personal data |
+| `true` | `{ userInfo: true, cookies: true, httpHeaders: true, urlQueryParams: true }` (Sentry still filters values such as tokens and keys) |
+
+To choose each category yourself, pass `dataCollection` (Sentry's own shape); it is used as it is. With Sentry 10 or older, `sendDefaultPii` is passed to Sentry too, as before.
+
 ### Init Sentry for React
 
 ```js
@@ -210,6 +257,7 @@ initSentry({
   release: '',
   requiredEnvForSendToSentry: ['production'],
   sendDefaultPii: false, // Optional: defaults to false for privacy/GDPR compliance
+  // dataCollection: { userInfo: false, cookies: { deny: ['session'] } }, // Optional: Sentry 11's own setting, used as it is
   httpClientIntegrationOptions: {
     failedRequestStatusCodes: [[400], [402, 499], [500, 599]],
     failedRequestTargets: ['http://localhost'],
