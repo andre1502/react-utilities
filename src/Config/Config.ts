@@ -161,6 +161,34 @@ const envMap = (env: string): string => {
 };
 
 /**
+ * Quote a value for a .env file as dotenv (Vite's loadEnv) reads it back unchanged. dotenv has no escape sequences
+ * (a \" ends a double-quoted value, a \n inside double quotes becomes a new line), so the value is wrapped in a
+ * quote character it does not contain: double quotes for plain values (as before), single quotes when it holds a
+ * double quote or a backslash, backticks when it also holds a single quote.
+ *
+ * @param {string} key
+ * @param {string} value
+ * @return {string}
+ */
+const quoteEnvValue = (key: string, value: string): string => {
+  if (!/["\\]/.test(value)) {
+    return `"${value}"`;
+  }
+
+  if (!value.includes("'")) {
+    return `'${value}'`;
+  }
+
+  if (!value.includes('`')) {
+    return `\`${value}\``;
+  }
+
+  throw new Error(
+    `${key}: a .env value cannot hold ", ' and \` together (dotenv has no escapes)`,
+  );
+};
+
+/**
  * Mapping content to exportAs value
  *
  * @param {string} key
@@ -184,11 +212,9 @@ const contentMap = (key: string, value: any, exportAs: string): string => {
     case 'js':
       content += `export const ${key} = ${JSON.stringify(String(value))};\n`;
       break;
-    case 'env': {
-      const sanitized = String(value).replace(/[\r\n]/g, '');
-      content += `${key}="${sanitized.replace(/"/g, '\\"')}"\n`;
+    case 'env':
+      content += `${key}=${quoteEnvValue(key, String(value).replace(/[\r\n]/g, ''))}\n`;
       break;
-    }
     default:
       throw new Error(`exportAs ${exportAs} not supported.`);
   }

@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-11-28
+
+### Fixed
+- **`.env` values with quotes or backslashes** (`transformConfig` with `exportAs: 'env'`, code scanning alert "incomplete string escaping"): values were written as `"…"` with `\"` for a double quote, but dotenv (Vite's `loadEnv`) has no escape sequences, so a value holding `"` was cut off at it (`has "quote"` was read back as `has \`). A value is now wrapped in a quote character it does not contain: double quotes for plain values (as before), single quotes when it holds `"` or `\`, backticks when it also holds `'`; a value holding all three is refused with an error naming its key. `tests/unit/ConfigEnv.test.ts` reads every case back with Vite's `loadEnv`.
+
+### Security
+- `.github/workflows/npm-publish.yml`: read-only `permissions` for the workflow by default (code scanning alert "missing workflow permissions"); the publish job keeps its own (`id-token: write` for provenance).
+- `resolutions`: `glob` `^14.0.2` under `@sentry/bundler-plugins` only (Dependabot: `glob` and `minimatch`, through `@sentry/react-native`'s source map tooling, which this package never runs). `yarn audit`: 0 vulnerabilities.
+
 ## [1.1.0] - 2026-11-28
 
 ### Added
