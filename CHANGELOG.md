@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-11-28
+
+### Changed
+- **`@sentry/react-native` is an optional peer dependency only** (moved from `dependencies` to `devDependencies`; it was already an optional peer). Installing this package no longer installs the React Native Sentry SDK and its source map tooling, which a web project never uses and which carried an old `glob` (Dependabot and `yarn audit` warnings in every project that installs this package). **React Native projects**: install `@sentry/react-native` yourself, as for `@sentry/react` on the web, if you use `@andre1502/react-utilities/sentry-rn` or `/react-native`. Nothing else changes; only those two entry points import it.
+
 ## [1.1.1] - 2026-11-28
 
 ### Fixed

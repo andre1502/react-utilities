@@ -232,6 +232,8 @@ To use Sentry utilities, ensure you have the appropriate Sentry SDK installed in
 * **Web (React):** `npm install @sentry/react` or `yarn add @sentry/react`
 * **Mobile (React Native):** `npm install @sentry/react-native` or `yarn add @sentry/react-native`
 
+Both are optional peer dependencies: this package installs neither (since 1.2.0, `@sentry/react-native` is no longer installed with it), so a web project does not get the React Native SDK and its build tools. Only `@andre1502/react-utilities/sentry` needs `@sentry/react`, and only `@andre1502/react-utilities/sentry-rn` and `/react-native` need `@sentry/react-native`.
+
 ### Personal data (`sendDefaultPii`, `dataCollection`)
 
 Sentry 11 replaced its `sendDefaultPii` option with `dataCollection`, which turns each kind of collected data on or off. `initSentry` (React) keeps `sendDefaultPii` as its own option and turns it into `dataCollection`:
